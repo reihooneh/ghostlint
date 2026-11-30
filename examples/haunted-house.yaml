@@ -1,0 +1,102 @@
+# A small house with five ghosts hiding in its automations.
+automation:
+  - id: hall_motion_on
+    alias: Hall light on with motion
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hall_motion
+        to: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.hall
+
+  - id: hall_motion_off
+    alias: Hall light off when the hall is empty
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hall_motion
+        to: "off"
+        for: "00:03:00"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.hall
+
+  - id: welcome_home
+    alias: Unlock the door when Sam arrives
+    triggers:
+      - trigger: state
+        entity_id: person.sam
+        to: home
+    actions:
+      - action: lock.unlock
+        target:
+          entity_id: lock.front_door
+      - delay: "00:02:00"
+      - action: lock.lock
+        target:
+          entity_id: lock.front_door
+
+  - id: away_mode
+    alias: Everything off when Sam leaves
+    triggers:
+      - trigger: state
+        entity_id: person.sam
+        to: not_home
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: [light.hall, light.lounge]
+
+  - id: lounge_follows_hall
+    alias: Lounge lamp follows the hall
+    triggers:
+      - trigger: state
+        entity_id: light.hall
+    actions:
+      - action: light.toggle
+        target:
+          entity_id: light.lounge
+
+  - id: lounge_echo
+    alias: Hall follows the lounge lamp
+    triggers:
+      - trigger: state
+        entity_id: light.lounge
+        to: "on"
+    actions:
+      - action: light.toggle
+        target:
+          entity_id: light.hall
+
+  - id: bathroom_fan
+    alias: Bathroom fan on when it's steamy
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.bathroom_humidity
+        above: 70
+    actions:
+      - action: fan.turn_on
+        target:
+          entity_id: fan.bathroom
+
+  - id: night_porch
+    alias: Porch light at sunset
+    triggers:
+      - trigger: sun
+        event: sunset
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.porch_motion
+        state: on
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.porch
+
+ghostlint:
+  never:
+    - lock.front_door: unlocked
+      person.sam: not_home

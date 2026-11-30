@@ -1,0 +1,11 @@
+# The smallest interesting house: one motion sensor, one light.
+automation:
+  - alias: Hall light on with motion
+    trigger: {platform: state, entity_id: binary_sensor.hall_motion, to: "on"}
+    action: [{service: light.turn_on, entity_id: light.hall}]
+  - alias: Hall light off when empty
+    trigger: {platform: state, entity_id: binary_sensor.hall_motion, to: "off"}
+    action:
+      - delay: "00:02:00"
+      - service: light.turn_off
+        entity_id: light.hall
