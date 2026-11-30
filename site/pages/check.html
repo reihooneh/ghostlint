@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Check automations · Ghostlint</title>
+<meta name="description" content="Paste Home Assistant automations and find loops, fights, dropped triggers, stuck devices and broken rules.">
+<script type="module" src="assets/js/check.js"></script>
+</head>
+<body data-page="check">
+<!--#header-->
+<main id="main">
+  <div class="check-head">
+    <h1>Check your automations</h1>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+  <div class="workbench">
+    <section class="card" aria-labelledby="yaml-h">
+      <h2 class="card-title" id="yaml-h">automations.yaml</h2>
+      <div class="row">
+        <div><label for="example">Load an example</label><select id="example"></select></div>
+      </div>
+      <p class="small muted">Paste an <code>automations.yaml</code> list, or a map with <code>automation:</code> and an optional <code>ghostlint:</code> section (<code>never:</code>, <code>manual:</code>, <code>initial:</code>).</p>
+      <label for="yaml" class="small">Automation YAML (200 KB max)</label>
+      <textarea id="yaml" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+      <div class="errors" id="errors" role="alert"></div>
+      <div class="row">
+        <button class="btn" id="run" type="button">Find the ghosts</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="res-h">
+      <h2 class="card-title" id="res-h">what it found</h2>
+      <div id="summary" class="summary"></div>
+      <ul class="findings" id="findings"></ul>
+      <details class="small" id="cov-box">
+        <summary>Which automations ever ran</summary>
+        <ul class="coverage" id="coverage"></ul>
+      </details>
+    </section>
+  </div>
+  <section class="replay" aria-labelledby="replay-h">
+    <div class="card">
+      <h2 class="card-title" id="replay-h">replay</h2>
+      <div class="stage short" id="house"></div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="prev" type="button" aria-label="Previous step">‹</button>
+        <button class="btn" id="play" type="button">Play</button>
+        <button class="btn btn-ghost" id="next" type="button" aria-label="Next step">›</button>
+        <input type="range" id="slider" min="0" max="0" value="0" aria-label="Step">
+      </div>
+      <p class="status" id="step-caption"></p>
+    </div>
+    <div class="card">
+      <h2 class="card-title">the story, step by step</h2>
+      <ol class="timeline" id="timeline"></ol>
+      <table class="state-table" aria-label="State of the house at this step"><tbody id="state"></tbody></table>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

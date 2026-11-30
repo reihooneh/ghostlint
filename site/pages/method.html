@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Method · Ghostlint</title>
+<meta name="description" content="How Ghostlint turns automations into a finite state machine and searches it breadth-first.">
+<script type="module" src="assets/js/method.js"></script>
+</head>
+<body data-page="method">
+<!--#header-->
+<main id="main">
+  <section class="section prose">
+    <p class="eyebrow">method</p>
+    <h1>Model checking, for a house.</h1>
+    <p class="lede">Testing tries the situations you think of. Model checking tries all of them. The trick is making "all of them" a finite, small number.</p>
+  </section>
+
+  <section class="section prose" aria-labelledby="m1">
+    <p class="eyebrow">01 · a finite house</p>
+    <h2 id="m1">Turning YAML into a state machine</h2>
+    <p>A <b>state</b> is a snapshot of everything that matters: every entity's value, the time-of-day slot, and for each automation, which action it is waiting at and how many minutes are left, plus any running <code>for:</code> timers. It is packed into a few dozen bytes.</p>
+    <ul class="ticks">
+      <li><b>Lights, switches, fans</b> are on or off; <b>locks</b> locked or unlocked; <b>people</b> home or away.</li>
+      <li><b>Numeric sensors</b> are cut into bands at exactly the thresholds your automations use. A humidity sensor checked at 60 and 70 has three values: below 60, 60–70, above 70.</li>
+      <li><b>Time of day</b> becomes the slots between the times you mention. If nothing mentions a time, the clock disappears from the model.</li>
+      <li><b>Delays</b> count down in minutes, so "turn off after 2 minutes" and "motion again after 1 minute" race exactly as they do at home.</li>
+    </ul>
+  </section>
+
+  <section class="section prose" aria-labelledby="m2">
+    <p class="eyebrow">02 · the search</p>
+    <h2 id="m2">Breadth-first, so every trace is the shortest</h2>
+    <p>From a quiet house, Ghostlint lists everything that can happen next (each sensor and person changing, the sun rising or setting, the clock moving on, a minute passing). For each, it runs every automation that fires, in the same order and with the same <code>mode</code> rules as Home Assistant, until the house is quiet again. New states join a queue; states already seen are skipped. The search ends when the queue is empty, so every reachable situation has been visited.</p>
+    <div class="eq">queue ← [quiet house]
+while queue not empty:
+    s ← pop front
+    for each event e possible in s:
+        s' ← run automations(s, e)       # until quiet, or 64 steps = loop
+        record ghosts seen on the way
+        if s' is new: remember parent(s') = s; push s'</div>
+    <p>Because states are explored in order of distance from the start, the first time a ghost appears is along a <b>shortest path</b>. Following parent links back gives the trace you replay.</p>
+  </section>
+
+  <section class="section" aria-labelledby="m3">
+    <div class="prose">
+      <p class="eyebrow">03 · see it</p>
+      <h2 id="m3">The whole state graph of the motion light</h2>
+      <p>Two automations, one sensor, one light, a two-minute delay. Ghostlint explores it live below. Each circle is a situation, each arrow something happening; the red path is the shortest route to the dropped trigger that makes the light switch off on someone standing in the hall.</p>
+    </div>
+    <div class="card"><div id="graph"></div><div class="legend-row" id="graph-legend"></div></div>
+  </section>
+
+  <section class="section prose" aria-labelledby="m4">
+    <p class="eyebrow">04 · the detectors</p>
+    <h2 id="m4">How each ghost is recognised</h2>
+    <ul class="ticks">
+      <li><b>Broken promise:</b> each new state is checked against your <code>never:</code> rules.</li>
+      <li><b>Loop:</b> one event causes more than 64 automation runs and changes before the house is quiet.</li>
+      <li><b>Tug of war:</b> within one moment, two automations set a device to different values, or it flips three times.</li>
+      <li><b>Lost knock:</b> an automation in <code>mode: single</code> (or a full queue) is triggered while still running.</li>
+      <li><b>Stuck switch:</b> after the search, a backwards search from every state where the device differs finds states that can never get back there.</li>
+      <li><b>Sleeping automation:</b> its triggers never fire, or its conditions are never true when they do, in any reachable state.</li>
+      <li><b>Boolean trap:</b> found while reading: unquoted <code>on</code>/<code>off</code>/<code>yes</code>/<code>no</code> are booleans in YAML 1.1.</li>
+    </ul>
+  </section>
+
+  <section class="section prose" aria-labelledby="m5">
+    <p class="eyebrow">05 · limits</p>
+    <h2 id="m5">What it doesn't model (yet)</h2>
+    <ul class="ticks">
+      <li>Templates, scripts, scenes, <code>choose</code>, <code>wait_for_trigger</code>: refused with the line number, never silently ignored.</li>
+      <li>Actions run in automation order within a moment; real Home Assistant can interleave them differently.</li>
+      <li>A state budget (60,000 situations by default, 150,000 at most with max_states) bounds the search, so the worst case takes a few seconds rather than minutes. If it runs out, Ghostlint says so and skips the checks that need the full graph.</li>
+    </ul>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

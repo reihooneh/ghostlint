@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Ghostlint · find the ghosts in your smart home</title>
+<meta name="description" content="Ghostlint checks Home Assistant automations against every situation your house can get into, and shows the shortest way to each bug.">
+<script type="module" src="assets/js/home.js"></script>
+</head>
+<body data-page="home">
+<!--#header-->
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">a model checker for Home Assistant automations</p>
+      <h1>Find the <em>ghosts</em> in your smart home.</h1>
+      <p class="lede">Lights that flicker at 2 a.m. The door that stays unlocked after everyone leaves. The fan that never turns off. Ghostlint plays your automations through <b>every situation your house can get into</b>, then shows you the shortest story that leads to each ghost.</p>
+      <div class="row">
+        <a class="btn" href="check.html">Check my automations</a>
+        <a class="btn btn-ghost" href="ghosts.html">Meet the ghosts</a>
+      </div>
+    </div>
+    <figure>
+      <div class="stage" id="hero-house"></div>
+      <figcaption class="caption">
+        <span><i class="dot lamp"></i>on</span>
+        <span><i class="dot hex"></i>unlocked / problem</span>
+        <span id="hero-step">replaying: the door left unlocked</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="kinds">
+    <p class="eyebrow">what it catches</p>
+    <h2 id="kinds">Seven kinds of ghost</h2>
+    <p class="lede">Each one is a real way automations go wrong, found by searching, not by guessing. Every finding comes with a step-by-step trace you can replay.</p>
+    <div class="ghost-grid" id="ghost-grid"></div>
+  </section>
+
+  <section class="section" aria-labelledby="how">
+    <p class="eyebrow">how it works</p>
+    <h2 id="how">Every situation, not just the ones you tested</h2>
+    <div class="steps">
+      <div class="card"><h3>Read</h3><p class="muted">Your YAML becomes a small machine: each light, lock and sensor gets its handful of values, temperatures become bands at the thresholds you use, and the day becomes the slots between the times you mention.</p></div>
+      <div class="card"><h3>Explore</h3><p class="muted">Starting from a quiet house, Ghostlint tries everything that can happen next: people come and go, sensors trip, the sun sets, minutes pass. It runs your automations exactly as Home Assistant would, until no new situation appears.</p></div>
+      <div class="card"><h3>Explain</h3><p class="muted">Because the search goes breadth-first, every ghost it reports comes with the <i>shortest</i> sequence of events that causes it. Replay it step by step in a 3-D doll's house.</p></div>
+    </div>
+  </section>
+
+  <section class="section split" aria-labelledby="why">
+    <div>
+      <p class="eyebrow">why it's safe to paste your config</p>
+      <h2 id="why">Nothing leaves your browser</h2>
+      <ul class="ticks">
+        <li><b>Runs locally.</b> The checker is Go compiled to WebAssembly, running in your browser.</li>
+        <li><b>No secrets needed.</b> It refuses <code>!secret</code> and <code>!include</code> rather than asking for them.</li>
+        <li><b>YAML bombs refused.</b> No anchors, aliases or tags; every input is bounded.</li>
+        <li><b>Honest about limits.</b> Templates and unsupported features are named, never silently skipped.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="card-title">A ghost in five lines</p>
+      <p class="muted">The classic motion light: turn off two minutes after motion stops. If someone walks back in during those two minutes, the new trigger is dropped and the light still goes off on them. Ghostlint finds it in under a millisecond, in a house with nine possible situations.</p>
+      <a class="btn btn-ghost" href="method.html">See its state graph</a>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>
