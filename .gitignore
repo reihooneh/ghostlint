@@ -1,0 +1,8 @@
+node_modules/
+dist/
+site/public/ghostlint.wasm
+site/public/wasm_exec.js
+test-results/
+playwright-report/
+*.log
+.DS_Store
