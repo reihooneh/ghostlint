@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Go checker, unit and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+          cache-dependency-path: core/go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install packages and the test browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Go vet and tests (every ghost, error lines, state budget, YAML bombs)
+        run: npm run test:core
+      - name: Fuzz the YAML parser and the checker briefly
+        working-directory: core
+        run: |
+          go test ./yamlite -run XXX -fuzz FuzzParseNeverPanics -fuzztime 20s
+          go test . -run XXX -fuzz FuzzCheckNeverPanics -fuzztime 20s
+      - name: Build the wasm checker and the site
+        run: npm run build
+      - name: Unit tests against the real wasm checker
+        run: npm run test:unit
+      - name: Browser tests at 390, 820 and 1440 px
+        run: npm run test:e2e
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
